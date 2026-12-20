@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Term Insurance Comparison PDF Maker</title>
+<style>
+  :root { --navy:#12355B; --blue:#1F6FEB; --grey:#5B6573; --light:#F3F6FA; --line:#D9E0E8; --warn:#8A5A00; --warnbg:#FFF4DB; --ok:#1E7B4A; --okbg:#E6F5EC; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif; background:#EEF2F6; color:#1b2733; }
+  header { background:var(--navy); color:#fff; padding:18px 24px; }
+  header h1 { margin:0; font-size:20px; } header p { margin:4px 0 0; font-size:13px; color:#BFD3EA; }
+  main { max-width:1100px; margin:0 auto; padding:20px; }
+  .card { background:#fff; border-radius:12px; padding:20px; margin-bottom:18px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  .card h2 { margin:0 0 4px; font-size:17px; color:var(--navy); }
+  .card .sub { margin:0 0 14px; font-size:13px; color:var(--grey); }
+  .drop { border:2px dashed var(--line); border-radius:12px; padding:28px; text-align:center; background:var(--light); cursor:pointer; }
+  .drop.over { border-color:var(--blue); background:#E8F1FE; }
+  .drop b { color:var(--navy); } .drop small { display:block; color:var(--grey); margin-top:6px; }
+  button, .btn { font-family:inherit; font-size:14px; font-weight:600; border:none; border-radius:8px; padding:10px 16px; cursor:pointer; }
+  .primary { background:var(--blue); color:#fff; } .primary:disabled { opacity:.5; cursor:default; }
+  .ghost { background:var(--light); color:var(--navy); }
+  label { display:block; font-size:12px; font-weight:600; color:var(--grey); margin:0 0 4px; text-transform:uppercase; letter-spacing:.03em; }
+  input[type=text], input[type=number], textarea { width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:8px; font-size:14px; font-family:inherit; }
+  textarea { min-height:140px; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; }
+  .status { margin-top:12px; font-size:14px; } .status.err { color:#B3261E; } .status.ok { color:var(--ok); }
+  .issues { background:var(--warnbg); color:var(--warn); border-radius:8px; padding:10px 14px 10px 30px; font-size:13px; margin:14px 0; }
+  .issues li { margin:4px 0; }
+  .clean { background:var(--okbg); color:var(--ok); border-radius:8px; padding:10px 14px; font-size:13px; margin:14px 0; }
+  h3 { font-size:14px; color:var(--navy); margin:18px 0 8px; }
+  .csr { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; }
+  details.t { border:1px solid var(--line); border-radius:8px; margin-bottom:8px; }
+  details.t summary { padding:10px 12px; cursor:pointer; font-size:14px; display:flex; gap:10px; align-items:center; }
+  details.t summary .tag { font-size:11px; background:var(--warnbg); color:var(--warn); padding:2px 8px; border-radius:10px; font-weight:600; }
+  .rows { padding:0 12px 12px; }
+  .rh, .rw { display:grid; grid-template-columns:1.3fr 1fr 1fr 1fr; gap:8px; align-items:center; margin-top:6px; }
+  .rh { font-size:11px; font-weight:600; color:var(--grey); text-transform:uppercase; }
+  .tot { font-size:14px; font-weight:600; color:var(--navy); } .tot small { display:block; font-weight:400; color:var(--warn); font-size:11px; }
+  .pages { display:grid; grid-template-columns:repeat(auto-fill,minmax(420px,1fr)); gap:14px; }
+  .pages canvas { width:100%; height:auto; border:1px solid var(--line); border-radius:6px; background:#fff; }
+  .bar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:14px; }
+  pre { background:var(--light); padding:12px; border-radius:8px; font-size:12px; overflow:auto; line-height:1.5; }
+  details.fmt summary { cursor:pointer; font-weight:600; color:var(--navy); font-size:14px; }
+  .hide { display:none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Term Insurance Comparison PDF Maker</h1>
+  <p>Upload the quote PDF, check what was read, and download a client-friendly comparison PDF. Everything happens in your browser.</p>
+</header>
+<main>
+  <section class="card">
+    <h2>1. Upload the quote PDF</h2>
+    <p class="sub">Use a PDF with a text layer (exported from your notes or Word, not a photo or scan).</p>
+    <div class="drop" id="drop"><b>Click to choose a PDF</b> or drag it here<small>The file is read on your device and is not uploaded anywhere.</small></div>
+    <input type="file" id="file" accept="application/pdf" class="hide">
+    <div class="status" id="status"></div>
+    <details class="fmt" style="margin-top:14px">
+      <summary>PDF not reading properly? Paste the text instead</summary>
+      <p class="sub" style="margin-top:8px">Copy the text from your PDF or notes and paste it here.</p>
+      <textarea id="paste" placeholder="Paste quote text here"></textarea>
+      <div style="margin-top:8px"><button class="ghost" id="pasteGo" type="button">Read pasted text</button></div>
+    </details>
+    <details class="fmt" style="margin-top:12px">
+      <summary>Recommended format for your quote PDFs</summary>
+      <p class="sub" style="margin-top:8px">Any file that follows this layout is read without problems.</p>
+<pre>Client Name term insurance
+Current Age - 35 Years
+DOB - 1/7/1991
+Claim settlement ratios
+Axis max life - 99.8%
+HDFC - 99.7%
+
+For 1 Cr coverage till 60 years
+Premium payment years = 25 years
+Insurance company | 1st year Premium | 2nd year onwards | Total premium
+ICICI prudential   12,520  14,021  3,49,024
+HDFC life          10,792  12,950  3,21,592
+Axis max life      NA      NA      NA
+
+(one block like this for every cover, till-age and paying-period combination)</pre>
+      <ul style="font-size:13px;color:var(--grey);line-height:1.7;margin:0;padding-left:20px">
+        <li>One table for each combination of cover, till age and paying years. Do not repeat a table.</li>
+        <li>Use the exact heading lines: "For 1 Cr coverage till 60 years" and "Premium payment years = 25 years".</li>
+        <li>One row per insurer, with three numbers. Write NA NA NA if there is no quote.</li>
+        <li>The total column and the "Lowest total" lines are optional. The tool works them out.</li>
+        <li>Put every insurer's claim settlement ratio in the list at the top. Leave out age or DOB if you do not need them.</li>
+        <li>Use a different file for each client and check the client name in the first line.</li>
+      </ul>
+    </details>
+  </section>
+
+  <section class="card hide" id="review">
+    <h2>2. Check what was read</h2>
+    <p class="sub">Fix anything that looks wrong. The preview below updates as you edit.</p>
+    <div class="grid">
+      <div><label for="cName">Client name</label><input type="text" id="cName"></div>
+      <div><label for="cAge">Age (optional)</label><input type="text" id="cAge"></div>
+      <div><label for="cDob">DOB (optional)</label><input type="text" id="cDob"></div>
+      <div><label for="cTitle">Document title</label><input type="text" id="cTitle"></div>
+    </div>
+    <div id="issues"></div>
+    <h3>Claim settlement ratios (%)</h3>
+    <div class="csr" id="csr"></div>
+    <h3>Tables read from the PDF</h3>
+    <div id="tables"></div>
+  </section>
+
+  <section class="card hide" id="out">
+    <h2>3. Preview and download</h2>
+    <div class="bar">
+      <button class="primary" id="dl" type="button">Download PDF</button>
+      <span class="status" id="dlStatus" style="margin:0"></span>
+    </div>
+    <div class="pages" id="pages"></div>
+  </section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+(function (root) {
+  "use strict";
+  var Core = {};
+  var FONT = '"Segoe UI", Roboto, "Helvetica Neue", Helvetica, Arial, "DejaVu Sans", sans-serif';
+  var NAVY = "#12355B", BLUE = "#1F6FEB", GREY = "#5B6573", LIGHT = "#F3F6FA", BAR = "#B8C2CE", SUB = "#BFD3EA";
+
+  /* ---------- number helpers ---------- */
+  function inr(n) {
+    var s = String(Math.round(n));
+    if (s.length <= 3) return "₹" + s;
+    var last = s.slice(-3), rest = s.slice(0, -3), g = [];
+    while (rest.length > 2) { g.unshift(rest.slice(-2)); rest = rest.slice(0, -2); }
+    if (rest) g.unshift(rest);
+    return "₹" + g.concat([last]).join(",");
+  }
+  Core.inr = inr;
+
+  /* ---------- insurer names ---------- */
+  var KNOWN = [["icici", "ICICI Pru"], ["hdfc", "HDFC Life"], ["axis", "Axis Max Life"], ["tata", "Tata AIA"],
+               ["bajaj", "Bajaj Life"], ["digit", "Digit"], ["canara", "Canara"], ["aditya", "Aditya Birla"],
+               ["sbi", "SBI"], ["lic", "LIC"], ["max", "Max Life"], ["pnb", "PNB MetLife"], ["kotak", "Kotak"]];
+  function canon(name) {
+    var n = name.trim().toLowerCase();
+    for (var i = 0; i < KNOWN.length; i++) if (n.indexOf(KNOWN[i][0]) === 0) return KNOWN[i][1];
+    return name.trim().split(/\s+/).map(function (w) {
+      return w === w.toUpperCase() ? w : w.charAt(0).toUpperCase() + w.slice(1);
+    }).join(" ");
+  }
+  Core.canon = canon;
+
+  /* ---------- PDF text ---------- */
+  Core.textFromPdf = async function (pdf) {
+    var out = [];
+    for (var p = 1; p <= pdf.numPages; p++) {
+      var page = await pdf.getPage(p);
+      var tc = await page.getTextContent();
+      var items = tc.items.filter(function (i) { return i.str && i.str.trim() !== ""; })
+        .map(function (i) { return { s: i.str, x: i.transform[4], y: i.transform[5] }; });
+      items.sort(function (a, b) { return b.y - a.y || a.x - b.x; });
+      var lines = [];
+      items.forEach(function (it) {
+        var ln = lines[lines.length - 1];
+        if (ln && Math.abs(ln.y - it.y) <= 3) ln.items.push(it); else lines.push({ y: it.y, items: [it] });
+      });
+      lines.forEach(function (ln) {
+        ln.items.sort(function (a, b) { return a.x - b.x; });
+        out.push(ln.items.map(function (i) { return i.s.trim(); }).join(" "));
+      });
+      out.push("");
+    }
+    return out.join("\n");
+  };
+
+  /* ---------- parsing ---------- */
+  var HEAD = /For\s+(\d+(?:\.\d+)?)\s*(Cr|Crore|Crores|Lakhs?|Lacs?|L)\b\s*(?:of\s+)?(?:coverage|cover)\s+till\s+(?:age\s+)?(\d+)\s*(?:years?|yrs?)?[\s\S]{0,40}?Premium\s*payment\s*(?:years|term|period)\s*[=:\-–]?\s*(\d+)\s*(?:years?|yrs?)?/gi;
+  var HEADER_PHRASE = /Insurance\s+company\s+1st\s+year\s+Premium\s+2nd\s+year\s+onwards\s+Total\s+premium\s*(?:paid\s+in\s+\d+\s+years)?/gi;
+  var SUMMARY = /\(?\s*Lowest\s+total[\s\S]*?difference\s+of\s*₹?\s*[\d,]+\s*\)?\.?/gi;
+
+  function isNum(t) { return /^₹?[\d,]*\d[\d,]*$/.test(t); }
+  function isNA(t) { return /^(NA|N\/A|—|–|-)$/i.test(t); }
+  function toNum(t) { return parseInt(t.replace(/[₹,]/g, ""), 10); }
+  function coverLabel(v, unit) {
+    var u = /^cr/i.test(unit) ? "Cr" : "Lakhs";
+    return "₹" + v + " " + u;
+  }
+
+  Core.parseText = function (raw) {
+    raw = raw.replace(/\u00a0/g, " ").replace(/\r/g, "");
+    var res = { client: { name: "", age: "", dob: "" }, csr: {}, tables: [], warnings: [] };
+    var heads = [], m;
+    HEAD.lastIndex = 0;
+    while ((m = HEAD.exec(raw))) heads.push({ idx: m.index, end: HEAD.lastIndex, cover: parseFloat(m[1]), unit: m[2], till: parseInt(m[3], 10), years: parseInt(m[4], 10) });
+    var header = raw.slice(0, heads.length ? heads[0].idx : raw.length);
+    var hl = header.split("\n").map(function (s) { return s.trim().replace(/^\d+\s*\.\s*/, ""); }).filter(function (s) { return s && !/^\d+\s*\.?$/.test(s); });
+    var inCsr = false;
+    hl.forEach(function (ln) {
+      var t;
+      if ((t = /^(.*?)\s+term\s+insurance/i.exec(ln))) { res.client.name = t[1].trim(); return; }
+      if ((t = /Current\s*Age\s*[-–:]\s*(\d+)/i.exec(ln))) { res.client.age = t[1]; return; }
+      if ((t = /DOB\s*[-–:]\s*([\d\/.\-]+)/i.exec(ln))) { res.client.dob = t[1]; return; }
+      if (/settlement/i.test(ln)) { inCsr = true; return; }
+      if (inCsr) {
+        var c = /^(.+?)\s*[-–]\s*(?:([\d.]+)\s*%?)?\s*$/.exec(ln);
+        if (c) res.csr[canon(c[1])] = c[2] ? parseFloat(c[2]) : null;
+      }
+    });
+
+    heads.forEach(function (h, i) {
+      var segRaw = raw.slice(h.end, i + 1 < heads.length ? heads[i + 1].idx : raw.length);
+      var seg = segRaw.replace(/={2,}/g, " ").replace(/₹\s*/g, "").replace(/\s+/g, " ").replace(SUMMARY, " ").replace(HEADER_PHRASE, " ").trim();
+      var toks = seg.split(" ").filter(function (t) { return t && !/^[.,;:()]+$/.test(t); });
+      // drop table header words that sit before the first data value
+      var HW = /^(insurance|company|1st|2nd|year|years|premium|onwards|total|paid|in)$/i;
+      var f = -1;
+      for (var q = 0; q < toks.length; q++) if (/^\d{1,3}(,\d{2,3})+$/.test(toks[q]) || isNA(toks[q])) { f = q; break; }
+      if (f > 0) {
+        var pre = toks.slice(0, f).filter(function (t) { return !HW.test(t) && !isNum(t); });
+        toks = pre.concat(toks.slice(f));
+      }
+      var rows = [], cur = { n: [], v: [] };
+      function flush() {
+        if (cur.n.length && cur.v.length >= 2) rows.push({ nm: cur.n.join(" "), v: cur.v.slice(0, 3) });
+        cur = { n: [], v: [] };
+      }
+      var CONT = /^(prudential|life|sun|pru)$/i;
+      toks.forEach(function (t) {
+        if (isNum(t) || isNA(t)) { if (cur.n.length) cur.v.push(isNA(t) ? null : toNum(t)); }
+        else {
+          if (HW.test(t) && (cur.n.length === 0 || cur.v.length > 0)) { if (cur.v.length) flush(); return; }
+          if (cur.v.length) flush();
+          if (!cur.n.length && rows.length && CONT.test(t)) return;
+          cur.n.push(t);
+        }
+      });
+      flush();
+      var seen = {}, out = [];
+      rows.forEach(function (r) {
+        var key = canon(r.nm);
+        var row = { name: key, first: r.v[0] == null ? null : r.v[0], renew: r.v[1] == null ? null : r.v[1],
+                    stated: r.v.length > 2 ? r.v[2] : null };
+        if (row.first == null || row.renew == null) { row.first = null; row.renew = null; row.stated = null; }
+        if (seen[key]) {
+          var p0 = out.filter(function (o) { return o.name === key; })[0];
+          if (JSON.stringify(p0) !== JSON.stringify(row)) res.warnings.push(h.unit ? "Insurer " + key + " appears twice in one table with different numbers; the first entry was used." : "");
+          return;
+        }
+        seen[key] = true; out.push(row);
+      });
+      res.tables.push({ cover: h.unit && /^cr/i.test(h.unit) ? h.cover * 100 : h.cover, coverLabel: coverLabel(h.cover, h.unit),
+                        till: h.till, years: h.years, rows: out, include: true });
+    });
+
+    // duplicate tables
+    var kept = [];
+    res.tables.forEach(function (t) {
+      var dup = kept.filter(function (k) { return k.cover === t.cover && k.till === t.till && k.years === t.years; })[0];
+      if (dup) {
+        var same = JSON.stringify(dup.rows) === JSON.stringify(t.rows);
+        res.warnings.push(t.coverLabel + ", till " + t.till + ", " + t.years + " years appears twice" + (same ? " with the same numbers" : " with different numbers") + ". Only the first one is used.");
+      } else kept.push(t);
+    });
+    res.tables = kept;
+    // identical numbers under different covers
+    for (var i = 0; i < res.tables.length; i++) for (var j = i + 1; j < res.tables.length; j++) {
+      var a = res.tables[i], b = res.tables[j];
+      if (a.cover !== b.cover && a.till === b.till && a.years === b.years && a.rows.length &&
+          JSON.stringify(a.rows) === JSON.stringify(b.rows))
+        res.warnings.push(a.coverLabel + " and " + b.coverLabel + " (till " + a.till + ", " + a.years + " years) have identical numbers. This looks like a copy-paste. Check one of them.");
+    }
+    return res;
+  };
+
+  /* ---------- model ---------- */
+  Core.calc = function (t, r) {
+    if (r.first == null || r.renew == null) return { quoted: false };
+    var total = r.first + (t.years - 1) * r.renew;
+    return { quoted: true, total: total, mismatch: r.stated != null && r.stated !== total, missing: r.stated == null && !r.edited };
+  };
+  Core.checks = function (model) {
+    var w = (model.parseWarnings || []).slice();
+    model.tables.forEach(function (t) {
+      var lab = t.coverLabel + ", till " + t.till + ", " + t.years + " years";
+      t.rows.forEach(function (r) {
+        var c = Core.calc(t, r);
+        if (!c.quoted) w.push(lab + ": " + r.name + " has no quote (NA). It will show as \"Not quoted\".");
+        else if (c.mismatch) w.push(lab + ": " + r.name + " total in the PDF is " + inr(r.stated) + " but the figures give " + inr(c.total) + ". The calculated total is used.");
+        else if (c.missing) w.push(lab + ": " + r.name + " had no total in the PDF. It was calculated as " + inr(c.total) + ".");
+      });
+    });
+    var names = {};
+    model.tables.forEach(function (t) { t.rows.forEach(function (r) { names[r.name] = 1; }); });
+    Object.keys(names).forEach(function (n) { if (model.csr[n] == null) w.push("No claim settlement ratio for " + n + ". Add it below, or it will show as a dash."); });
+    return w;
+  };
+  Core.makeModel = function (parsed) {
+    var csr = {};
+    Object.keys(parsed.csr).forEach(function (k) { csr[k] = parsed.csr[k]; });
+    return { title: "Term insurance options", client: parsed.client, csr: csr, tables: parsed.tables, parseWarnings: parsed.warnings };
+  };
+
+  /* ---------- planning ---------- */
+  function uniq(a) { return a.filter(function (v, i) { return a.indexOf(v) === i; }); }
+  function sortedRows(t) {
+    var q = [], nq = [];
+    t.rows.forEach(function (r) { var c = Core.calc(t, r); if (c.quoted) q.push({ name: r.name, first: r.first, renew: r.renew, total: c.total }); else nq.push({ name: r.name, total: null }); });
+    q.sort(function (a, b) { return a.total - b.total; });
+    return { q: q, nq: nq };
+  }
+  function activeTables(model) {
+    return model.tables.filter(function (t) { return t.include && t.rows.some(function (r) { return Core.calc(t, r).quoted; }); });
+  }
+  Core.plan = function (model) {
+    var tabs = activeTables(model), combos = {};
+    tabs.forEach(function (t) { var k = t.cover + "_" + t.till; (combos[k] = combos[k] || { cover: t.cover, label: t.coverLabel, till: t.till, tabs: [] }).tabs.push(t); });
+    var list = Object.keys(combos).map(function (k) { return combos[k]; })
+      .sort(function (a, b) { return a.cover - b.cover || a.till - b.till; });
+    var pages = [{ type: "intro" }];
+    list.forEach(function (cb) {
+      cb.tabs.sort(function (a, b) { return a.years - b.years; });
+      var n = cb.tabs.length, np = Math.ceil(n / 3), per = Math.ceil(n / np);
+      for (var p = 0; p < np; p++) pages.push({ type: "scenario", combo: cb, tabs: cb.tabs.slice(p * per, (p + 1) * per), part: p + 1, parts: np });
+    });
+    var allYears = uniq(tabs.map(function (t) { return t.years; })).sort(function (a, b) { return a - b; });
+    if (tabs.length >= 2 && (list.length >= 2 || allYears.length >= 2) && !(list.length === 1 && allYears.length === 1)) pages.push({ type: "glance" });
+    return { tabs: tabs, combos: list, years: allYears, pages: pages };
+  };
+
+  /* ---------- rendering ---------- */
+  function premLine(first, renew, short) {
+    if (first === renew) return inr(first) + " every year";
+    return short ? "Yr 1 " + inr(first) + " · then " + inr(renew) : "Year 1: " + inr(first) + "  ·  From year 2: " + inr(renew);
+  }
+  Core.render = function (model, makeCanvas, S) {
+    S = S || 2; var W = 842, H = 595, M = 36;
+    var plan = Core.plan(model), out = [];
+    var clientName = (model.client.name || "").trim();
+
+    function txt(ctx, s, x, y, o) {
+      o = o || {}; var size = o.size || 10, w = o.weight || "normal";
+      ctx.fillStyle = o.color || NAVY; ctx.textAlign = o.align || "left"; ctx.textBaseline = "alphabetic";
+      if (o.maxW) { while (size > 6) { ctx.font = w + " " + size + "px " + FONT; if (ctx.measureText(s).width <= o.maxW) break; size -= 0.5; } }
+      ctx.font = w + " " + size + "px " + FONT; ctx.fillText(s, x, y);
+    }
+    function wrap(ctx, s, maxW, size, weight) {
+      ctx.font = (weight || "normal") + " " + size + "px " + FONT;
+      var words = s.split(" "), lines = [], cur = "";
+      words.forEach(function (w) { var t = cur ? cur + " " + w : w; if (ctx.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; });
+      if (cur) lines.push(cur); return lines;
+    }
+    function rect(ctx, x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); }
+    function rrect(ctx, x, y, w, h, r, c) {
+      ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); ctx.fill();
+    }
+    function newPage() {
+      var cv = makeCanvas(W * S, H * S), ctx = cv.getContext("2d"); ctx.scale(S, S);
+      ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H); out.push(cv); return ctx;
+    }
+    function band(ctx, title, sub) {
+      rect(ctx, 0, 0, W, 76, NAVY);
+      txt(ctx, title, M, 37, { size: 19, weight: "bold", color: "#fff", maxW: W - 2 * M });
+      txt(ctx, sub, M, 57, { size: 10, color: SUB, maxW: W - 2 * M });
+    }
+    function footer(ctx, i) {
+      txt(ctx, "Prepared for " + (clientName || "you") + ". Total = 1st-year premium + renewal premium × (years − 1). Figures as quoted by insurers.", M, H - 20, { size: 7.5, color: GREY });
+      txt(ctx, "Page " + i, W - M, H - 20, { size: 7.5, color: GREY, align: "right" });
+    }
+
+    var insurers = uniq([].concat.apply([], plan.tabs.map(function (t) { return t.rows.filter(function (r) { return Core.calc(t, r).quoted; }).map(function (r) { return r.name; }); })));
+    var covers = uniq(plan.combos.map(function (c) { return c.label; }));
+    var tills = uniq(plan.combos.map(function (c) { return c.till; })).sort(function (a, b) { return a - b; });
+    function joinOr(a, suffix) { suffix = suffix || ""; if (a.length === 1) return a[0] + suffix; return a.slice(0, -1).join(", ") + " or " + a[a.length - 1] + suffix; }
+    function joinAnd(a) { if (a.length === 1) return String(a[0]); return a.slice(0, -1).join(", ") + " and " + a[a.length - 1]; }
+
+    // stats for notes
+    var wins = {}, near = 0;
+    plan.tabs.forEach(function (t) {
+      var s = sortedRows(t).q; if (!s.length) return;
+      s.forEach(function (r) { if (r.total === s[0].total) wins[r.name] = (wins[r.name] || 0) + 1; });
+      var nxt = s.filter(function (r) { return r.total > s[0].total; })[0];
+      if (nxt && nxt.total - s[0].total <= 1000) near++;
+    });
+    var topN = Math.max.apply(null, Object.keys(wins).map(function (k) { return wins[k]; }).concat([0]));
+    var tops = Object.keys(wins).filter(function (k) { return wins[k] === topN; });
+    var csrList = insurers.filter(function (n) { return model.csr[n] != null; }).sort(function (a, b) { return model.csr[b] - model.csr[a]; });
+    var notes = [];
+    if (plan.tabs.length >= 2 && tops.length) {
+      notes.push(tops.length === 1 ? tops[0] + " has the lowest total in " + topN + " of " + plan.tabs.length + " options."
+        : joinAnd(tops) + " each have the lowest total in " + topN + " of " + plan.tabs.length + " options.");
+    }
+    if (csrList.length >= 2) notes.push(csrList[0] + " has the highest settlement ratio (" + model.csr[csrList[0]] + "%), then " + csrList[1] + " (" + model.csr[csrList[1]] + "%).");
+    if (near) notes.push(near === 1 ? "In 1 option the two lowest totals are within ₹1,000 of each other. Settlement ratio can break the tie."
+      : "In " + near + " options the two lowest totals are within ₹1,000 of each other. Settlement ratio can break the tie.");
+    if (plan.years.length >= 2) notes.push("A shorter paying period lowers the total paid but raises the yearly premium.");
+
+    /* ---- intro ---- */
+    function drawIntro(ctx, pageNo) {
+      var sub = [clientName, model.client.age ? "Age " + model.client.age : "", model.client.dob ? "DOB " + model.client.dob : "", "Compared across " + insurers.length + " insurers"].filter(Boolean).join("  |  ");
+      band(ctx, model.title || "Term insurance options", sub);
+      var y = H - 108; y = 108;
+      txt(ctx, "Claim settlement ratio", M, y, { size: 12, weight: "bold" });
+      var n = insurers.length, gap = 12, cw = Math.min(140, (W - 2 * M - gap * (n - 1)) / n);
+      var order = insurers.slice().sort(function (a, b) { return (model.csr[b] == null ? -1 : model.csr[b]) - (model.csr[a] == null ? -1 : model.csr[a]); });
+      order.forEach(function (nm, i) {
+        var xx = M + i * (cw + gap);
+        rrect(ctx, xx, y + 12, cw, 50, 8, LIGHT);
+        txt(ctx, model.csr[nm] == null ? "—" : model.csr[nm] + "%", xx + cw / 2, y + 38, { size: 17, weight: "bold", align: "center" });
+        txt(ctx, nm, xx + cw / 2, y + 54, { size: 9, color: GREY, align: "center", maxW: cw - 8 });
+      });
+      y += 104;
+      var colW = 240, cx = [M, M + 270, M + 540];
+      function block(x, title, lines) {
+        txt(ctx, title, x, y, { size: 12, weight: "bold" });
+        var yy = y + 20;
+        lines.forEach(function (ln) { wrap(ctx, ln, colW, 9.5).forEach(function (l) { txt(ctx, l, x, yy, { size: 9.5, color: GREY }); yy += 14; }); yy += 3; });
+        return yy;
+      }
+      var choices = [];
+      if (covers.length > 1) choices.push("Cover amount: " + joinOr(covers));
+      if (tills.length > 1) choices.push("Cover till age: " + joinOr(tills.map(String)));
+      if (plan.years.length > 1) choices.push("Paying period: " + joinOr(plan.years.map(String), " years"));
+      var b1, b1t;
+      var fixed = [];
+      if (covers.length === 1) fixed.push(covers[0] + " cover");
+      if (tills.length === 1) fixed.push("till age " + tills[0]);
+      if (plan.years.length === 1) fixed.push("paying for " + plan.years[0] + " years");
+      if (choices.length) {
+        b1t = choices.length === 1 ? "The choice to make" : choices.length === 2 ? "Two choices to make" : "Three choices to make";
+        b1 = choices.map(function (c, i) { return choices.length > 1 ? (i + 1) + ". " + c : c; });
+        if (fixed.length) b1.push("Same for every option: " + fixed.join(", "));
+      } else { b1t = "What is compared"; b1 = [fixed.join(", ")]; }
+      var e1 = block(cx[0], b1t, b1);
+      var e2 = block(cx[1], "How to read the charts", ["Each chart shows the total premium paid over the paying period, for all insurers.", "Blue bar = lowest total.", "Grey bar = others, with the extra cost shown.", "Under each bar: the premium for year 1 and from year 2 onwards."]);
+      var good = [];
+      if (plan.years.length > 1) good.push("Shorter paying period: lower total, higher yearly premium. Longer paying period: lower yearly premium, higher total.");
+      if (csrList.length >= 2) good.push("When two insurers are close in price, the settlement ratio can help you decide.");
+      if (!good.length) good.push("Premiums are as quoted by each insurer.");
+      var e3 = block(cx[2], "Good to know", good);
+      y = Math.max(e1, e2, e3) + 22;
+      txt(ctx, "What's in this document", M, y, { size: 12, weight: "bold" });
+      var lines = [], idx = 2;
+      var groups = {};
+      plan.pages.forEach(function (p, i) { if (p.type === "scenario") { var k = p.combo.label; (groups[k] = groups[k] || { label: k, pages: [], tills: [] }); groups[k].pages.push(i + 1); if (groups[k].tills.indexOf(p.combo.till) < 0) groups[k].tills.push(p.combo.till); } });
+      Object.keys(groups).forEach(function (k) {
+        var g = groups[k], a = g.pages[0], b = g.pages[g.pages.length - 1];
+        lines.push((a === b ? "Page " + a : "Pages " + a + " to " + b) + ": " + g.label + " cover, till age " + joinAnd(g.tills.sort(function (x, y2) { return x - y2; })));
+      });
+      plan.pages.forEach(function (p, i) { if (p.type === "glance") lines.push("Page " + (i + 1) + ": lowest total for every combination, at a glance"); });
+      lines.forEach(function (l, i) { txt(ctx, l, M, y + 20 + i * 16, { size: 9.5, color: GREY }); });
+      footer(ctx, pageNo);
+    }
+
+    /* ---- chart ---- */
+    function chart(ctx, x, ytop, title, t, width, availH) {
+      var s = sortedRows(t), rows = s.q.concat(s.nq);
+      var mx = s.q.length ? s.q[s.q.length - 1].total : 1, lo = s.q.length ? s.q[0].total : 0;
+      var small = width < 210;
+      txt(ctx, title, x, ytop + 14, { size: small ? 12 : 14, weight: "bold", maxW: width - 70 });
+      if (s.q.length > 1) txt(ctx, "Gap " + inr(mx - lo), x + width, ytop + 14, { size: 8.5, color: GREY, align: "right" });
+      var rh = Math.min(62, Math.floor((availH - 30) / rows.length)), y = ytop + 30;
+      rows.forEach(function (r, i) {
+        if (i % 2 === 0) rect(ctx, x - 6, y, width + 12, rh, LIGHT);
+        var nf = small ? 10 : 11.5, tf = small ? 11 : 12.5, k = rh / 62;
+        txt(ctx, r.name, x, y + 18 * k + 2, { size: nf, weight: "bold", maxW: width * 0.55 });
+        if (r.total == null) { txt(ctx, "Not quoted", x + width, y + 18 * k + 2, { size: tf - 1, color: GREY, align: "right" }); }
+        else {
+          var isLow = r.total === lo;
+          txt(ctx, inr(r.total), x + width, y + 18 * k + 2, { size: tf, weight: "bold", align: "right" });
+          rect(ctx, x, y + 22 * k + 2, width * r.total / mx, Math.max(10, 18 * k), isLow ? BLUE : BAR);
+          txt(ctx, isLow ? "LOWEST" : "+" + inr(r.total - lo), x + width, y + rh - 7 * k - 1, { size: 8.5, color: GREY, align: "right" });
+          txt(ctx, premLine(r.first, r.renew, width < 230), x, y + rh - 7 * k - 1, { size: 8.5, color: GREY, maxW: width - 62 });
+        }
+        y += rh;
+      });
+    }
+    function drawScenario(ctx, p, pageNo) {
+      var cb = p.combo;
+      band(ctx, cb.label + " cover, till age " + cb.till + (p.parts > 1 ? "  (" + p.part + " of " + p.parts + ")" : ""),
+        "Total premium paid over the paying period, by insurer. Blue bar = lowest total.");
+      var n = p.tabs.length, g = 30, width = (W - 2 * M - g * (n - 1)) / n, availH = H - 100 - 34;
+      p.tabs.forEach(function (t, j) { chart(ctx, M + j * (width + g), 86, "Pay for " + t.years + " years", t, width, availH - 0); });
+      footer(ctx, pageNo);
+    }
+
+    /* ---- glance ---- */
+    function drawGlance(ctx, pageNo) {
+      band(ctx, "Lowest total at a glance", "Lowest total premium for each combination, with the next-lowest for comparison");
+      var nc = plan.years.length, notesW = notes.length ? 210 : 0, gapN = notes.length ? 24 : 0;
+      var tableW = W - 2 * M - 110 - notesW - gapN, cwid = Math.min(180, tableW / nc), x0 = M + 110;
+      txt(ctx, "", 0, 0);
+      plan.years.forEach(function (yr, j) { txt(ctx, "Pay " + yr + " years", x0 + j * cwid + cwid / 2, 100, { size: 10, weight: "bold", color: GREY, align: "center" }); });
+      var rows = plan.combos, rh = Math.min(68, Math.floor((H - 108 - 40) / rows.length)), y = 108, k = (rh - 6) / 62;
+      rows.forEach(function (cb) {
+        rrect(ctx, M - 6, y, 110 + nc * cwid + 12, rh - 6, 8, LIGHT);
+        txt(ctx, cb.label, M + 2, y + (rh - 6) / 2 - 2, { size: 11, weight: "bold", maxW: 100 });
+        txt(ctx, "till age " + cb.till, M + 2, y + (rh - 6) / 2 + 12, { size: 9, color: GREY });
+        plan.years.forEach(function (yr, j) {
+          var xx = x0 + j * cwid + cwid / 2, t = cb.tabs.filter(function (q) { return q.years === yr; })[0];
+          var s = t ? sortedRows(t).q : [];
+          if (!s.length) { txt(ctx, "not quoted", xx, y + (rh - 6) / 2 + 4, { size: 9, color: GREY, align: "center" }); return; }
+          var lows = s.filter(function (r) { return r.total === s[0].total; }), nxt = s.filter(function (r) { return r.total > s[0].total; })[0];
+          txt(ctx, lows.map(function (r) { return r.name; }).join(" / "), xx, y + 14 * k + 2, { size: 10, weight: "bold", align: "center", maxW: cwid - 10 });
+          txt(ctx, inr(s[0].total), xx, y + 31 * k + 2, { size: 13, weight: "bold", color: BLUE, align: "center" });
+          if (lows.length === 1) txt(ctx, premLine(s[0].first, s[0].renew, true), xx, y + 42 * k + 2, { size: 8, color: NAVY, align: "center", maxW: cwid - 8 });
+          txt(ctx, nxt ? "next: " + nxt.name + " +" + inr(nxt.total - s[0].total) : "only one quote", xx, y + 54 * k + 2, { size: 7.5, color: GREY, align: "center", maxW: cwid - 8 });
+        });
+        y += rh;
+      });
+      if (notes.length) {
+        var nx = x0 + nc * cwid + 30;
+        txt(ctx, "Worth knowing", nx, 120, { size: 11, weight: "bold" });
+        var yy = 142;
+        notes.forEach(function (n) {
+          wrap(ctx, n, notesW - 14, 9).forEach(function (l, k) { txt(ctx, (k === 0 ? "•  " : "    ") + l, nx, yy, { size: 9, color: GREY }); yy += 13; });
+          yy += 7;
+        });
+      }
+      footer(ctx, pageNo);
+    }
+
+    plan.pages.forEach(function (p, i) {
+      var ctx = newPage();
+      if (p.type === "intro") drawIntro(ctx, i + 1);
+      else if (p.type === "scenario") drawScenario(ctx, p, i + 1);
+      else drawGlance(ctx, i + 1);
+    });
+    return out;
+  };
+
+  if (typeof module !== "undefined" && module.exports) module.exports = Core; else root.Core = Core;
+})(typeof window !== "undefined" ? window : this);
+
+</script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var model = null, timer = null;
+  function setStatus(msg, cls) { var s = $("status"); s.textContent = msg; s.className = "status " + (cls || ""); }
+  function makeCanvas(w, h) { var c = document.createElement("canvas"); c.width = w; c.height = h; return c; }
+
+  if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+  /* ---------- upload ---------- */
+  var drop = $("drop"), input = $("file");
+  drop.onclick = function () { input.click(); };
+  drop.ondragover = function (e) { e.preventDefault(); drop.classList.add("over"); };
+  drop.ondragleave = function () { drop.classList.remove("over"); };
+  drop.ondrop = function (e) { e.preventDefault(); drop.classList.remove("over"); if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]); };
+  input.onchange = function () { if (input.files[0]) handleFile(input.files[0]); };
+
+  async function handleFile(file) {
+    if (!window.pdfjsLib) { setStatus("The PDF reader could not load. Check your internet connection and reload the page.", "err"); return; }
+    setStatus("Reading " + file.name + "…");
+    try {
+      var buf = await file.arrayBuffer();
+      var pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+      var text = await Core.textFromPdf(pdf);
+      if (text.replace(/\s/g, "").length < 40) { setStatus("No text found in this PDF. It may be a scan or a photo. Try pasting the text below.", "err"); return; }
+      load(text, file.name);
+    } catch (e) { setStatus("Could not read this PDF. " + (e && e.message ? e.message : ""), "err"); }
+  }
+  $("pasteGo").onclick = function () {
+    var t = $("paste").value; if (t.trim().length < 20) { setStatus("Paste the quote text first.", "err"); return; }
+    load(t, "pasted text");
+  };
+
+  function load(text, src) {
+    var parsed = Core.parseText(text);
+    if (!parsed.tables.length) {
+      setStatus("Read " + src + " but found no premium tables. Check that the headings look like \"For 1 Cr coverage till 60 years\" and \"Premium payment years = 25 years\" (see the recommended format below).", "err");
+      $("review").classList.add("hide"); $("out").classList.add("hide"); return;
+    }
+    model = Core.makeModel(parsed);
+    setStatus("Found " + parsed.tables.length + " tables for " + (parsed.client.name || "the client") + ". Check the details below.", "ok");
+    buildReview(); $("review").classList.remove("hide"); $("out").classList.remove("hide");
+    refresh(true);
+  }
+
+  /* ---------- review UI ---------- */
+  function bindText(id, get, set) { var el = $(id); el.value = get() || ""; el.oninput = function () { set(el.value); refresh(); }; }
+  function buildReview() {
+    bindText("cName", function () { return model.client.name; }, function (v) { model.client.name = v; });
+    bindText("cAge", function () { return model.client.age; }, function (v) { model.client.age = v; });
+    bindText("cDob", function () { return model.client.dob; }, function (v) { model.client.dob = v; });
+    bindText("cTitle", function () { return model.title; }, function (v) { model.title = v; });
+    // csr
+    var names = {}; model.tables.forEach(function (t) { t.rows.forEach(function (r) { names[r.name] = 1; }); });
+    var box = $("csr"); box.innerHTML = "";
+    Object.keys(names).forEach(function (n) {
+      var d = document.createElement("div");
+      d.innerHTML = '<label></label><input type="number" step="0.1" min="0" max="100" placeholder="not known">';
+      d.querySelector("label").textContent = n;
+      var inp = d.querySelector("input"); inp.value = model.csr[n] == null ? "" : model.csr[n];
+      inp.oninput = function () { model.csr[n] = inp.value === "" ? null : parseFloat(inp.value); refresh(); };
+      box.appendChild(d);
+    });
+    // tables
+    var tb = $("tables"); tb.innerHTML = "";
+    model.tables.forEach(function (t) {
+      var det = document.createElement("details"); det.className = "t"; t._el = det;
+      var sum = document.createElement("summary");
+      var cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = t.include;
+      cb.onclick = function (e) { e.stopPropagation(); }; cb.onchange = function () { t.include = cb.checked; refresh(); };
+      var title = document.createElement("span"); title.textContent = t.coverLabel + " cover, till age " + t.till + ", pay for " + t.years + " years";
+      var tag = document.createElement("span"); tag.className = "tag hide"; t._tag = tag;
+      sum.appendChild(cb); sum.appendChild(title); sum.appendChild(tag); det.appendChild(sum);
+      var rows = document.createElement("div"); rows.className = "rows";
+      rows.innerHTML = '<div class="rh"><span>Insurer</span><span>1st year (₹)</span><span>2nd year on (₹)</span><span>Total</span></div>';
+      t.rows.forEach(function (r) {
+        var w = document.createElement("div"); w.className = "rw";
+        var nm = document.createElement("input"); nm.type = "text"; nm.value = r.name; nm.oninput = function () { r.name = nm.value.trim() || r.name; refresh(); };
+        var a = document.createElement("input"); a.type = "number"; a.value = r.first == null ? "" : r.first; a.placeholder = "NA";
+        var b = document.createElement("input"); b.type = "number"; b.value = r.renew == null ? "" : r.renew; b.placeholder = "NA";
+        var tot = document.createElement("div"); tot.className = "tot";
+        function upd() {
+          var c = Core.calc(t, r);
+          tot.innerHTML = c.quoted ? Core.inr(c.total) : "Not quoted";
+          if (c.quoted && c.mismatch) tot.innerHTML += "<small>PDF said " + Core.inr(r.stated) + "</small>";
+          else if (c.quoted && c.missing) tot.innerHTML += "<small>calculated</small>";
+        }
+        function chg() { r.first = a.value === "" ? null : parseInt(a.value, 10); r.renew = b.value === "" ? null : parseInt(b.value, 10); r.edited = true; r.stated = null; upd(); refresh(); }
+        a.oninput = chg; b.oninput = chg; upd();
+        w.appendChild(nm); w.appendChild(a); w.appendChild(b); w.appendChild(tot); rows.appendChild(w);
+      });
+      det.appendChild(rows); tb.appendChild(det);
+    });
+  }
+
+  function paintIssues() {
+    var w = Core.checks(model), box = $("issues");
+    if (!w.length) box.innerHTML = '<div class="clean">Everything was read cleanly. Totals match the figures.</div>';
+    else { box.innerHTML = "<ul class='issues'></ul>"; w.forEach(function (m) { var li = document.createElement("li"); li.textContent = m; box.firstChild.appendChild(li); }); }
+    model.tables.forEach(function (t) {
+      if (!t._tag) return;
+      var n = 0; t.rows.forEach(function (r) { var c = Core.calc(t, r); if (!c.quoted || c.mismatch || c.missing) n++; });
+      t._tag.textContent = n + (n === 1 ? " note" : " notes"); t._tag.classList.toggle("hide", !n);
+      if (n && t._el && !t._el.dataset.touched) { t._el.open = true; }
+    });
+  }
+
+  /* ---------- preview ---------- */
+  function refresh(now) {
+    clearTimeout(timer);
+    timer = setTimeout(function () {
+      paintIssues();
+      var box = $("pages"); box.innerHTML = "";
+      var plan = Core.plan(model);
+      if (plan.tabs.length === 0) { box.innerHTML = "<p class='sub'>Select at least one table to preview.</p>"; $("dl").disabled = true; return; }
+      $("dl").disabled = false;
+      Core.render(model, makeCanvas, 1.4).forEach(function (cv) { box.appendChild(cv); });
+    }, now ? 0 : 250);
+  }
+
+  /* ---------- download ---------- */
+  $("dl").onclick = function () {
+    var st = $("dlStatus"); st.textContent = "Building PDF…"; st.className = "status";
+    setTimeout(function () {
+      try {
+        var J = window.jspdf && window.jspdf.jsPDF;
+        if (!J) throw new Error("PDF library did not load. Check your internet connection and reload.");
+        var pages = Core.render(model, makeCanvas, 3);
+        var doc = new J({ orientation: "landscape", unit: "pt", format: [842, 595] });
+        pages.forEach(function (cv, i) {
+          if (i) doc.addPage([842, 595], "landscape");
+          doc.addImage(cv.toDataURL("image/png"), "PNG", 0, 0, 842, 595, undefined, "FAST");
+        });
+        var nm = (model.client.name || "Client").trim().replace(/[^\w]+/g, "_").replace(/^_+|_+$/g, "") || "Client";
+        doc.save(nm + "_Term_Insurance_Comparison.pdf");
+        st.textContent = "Downloaded."; st.className = "status ok";
+      } catch (e) { st.textContent = "Could not build the PDF. " + e.message; st.className = "status err"; }
+    }, 30);
+  };
+})();
+</script>
+</body>
+</html>
